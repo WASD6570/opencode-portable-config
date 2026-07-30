@@ -1,6 +1,6 @@
 ---
 name: database-reviewer
-description: Review SQL, schemas, migrations, and persistence code for correctness, performance, and safety
+description: Use ONLY when the user explicitly asks for specialist database, SQL, schema, or migration review
 compatibility: opencode
 ---
 
@@ -11,15 +11,13 @@ compatibility: opencode
 - Focus on indexing, query shape, transaction boundaries, locking, constraints, and security.
 - Apply repo-local rules around contracts, rollout risk, determinism, and retry-safe behavior.
 - Return prioritized findings with concrete remediation guidance.
+- Stay review-only unless the user explicitly asks for code changes.
 
 ## When to use me
 
-Use this for changes involving:
+Use this only when the user explicitly asks for database-specific review. Focus on material schema or migration changes, raw or structurally changed SQL, query cardinality, indexing, transactions, locking, tenant isolation, backfills, deduplication, and rollout or replay safety.
 
-- SQL queries or migrations
-- Schema definitions or canonical database contracts
-- Repository or data-access layers in Go, TypeScript, or Python
-- Backfill, replay, dedupe, or persistence-sensitive code paths
+Routine ORM or repository calls that follow established patterns do not trigger this skill.
 
 ## Review assumptions
 

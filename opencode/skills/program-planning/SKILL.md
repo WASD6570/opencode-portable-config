@@ -1,6 +1,6 @@
 ---
 name: program-planning
-description: Decompose a large brief into program docs, one or more bounded initiatives, and dependency-aware epic-refinement waves
+description: Use ONLY when the user explicitly requests durable program decomposition into initiatives and epic-refinement waves
 compatibility: opencode
 ---
 
@@ -11,12 +11,12 @@ compatibility: opencode
 - Decompose each initiative into feature slices, platform tracks, and cross-cutting concerns.
 - Identify dependencies, contract touchpoints, migration or replay risks, rollout sequencing, and safe parallelization opportunities.
 - Write durable program docs under repo-local `docs/specs/` and initiative plans under repo-local `initiatives/`, then hand off refined-epic materialization to `program-refining`.
-- Keep repo-local `plans/STATE.md` synchronized so later agents can see what is active, what should be refined next, and what is safe in parallel.
+- Keep repo-local `.plans/STATE.md` synchronized so later agents can see what is active, what should be refined next, and what is safe in parallel.
 - Never write planning artifacts under `~/.config/opencode`.
 
 ## When to use me
 
-Use this before `program-refining` and `feature-planning` when the input is too large or mixed for a single feature plan.
+Use this only when the user explicitly asks for durable program-level planning. A broad implementation request alone does not trigger this skill.
 
 Use this when you need to answer either of these:
 
@@ -28,18 +28,18 @@ Do not use this for a single bounded feature. Use `feature-planning` directly in
 ## Repo-local planning assumptions
 
 - Durable planning artifacts live under the current repository root.
-- `plans/STATE.md` is the durable source of truth for planning and execution state.
+- `.plans/STATE.md` is the durable source of truth for planning and execution state.
 - `initiatives/` holds initiative-level decomposition and handoff docs.
-- `plans/epics/` holds refined epic context that is ready for `feature-planning`.
-- `plans/{feature_name}/` holds active implementation-ready plans.
-- `plans/completed/{feature_name}/` holds completed read-only history.
+- `.plans/epics/` holds refined epic context that is ready for `feature-planning`.
+- `.plans/{feature_name}/` holds active implementation-ready plans.
+- `.plans/completed/{feature_name}/` holds completed read-only history.
 - `docs/specs/` holds program-level or product-level planning context when needed.
 
 ## How I work
 
 ### 0) Read durable state first
 
-Read `plans/STATE.md` first to understand the current initiative stack, what is already active or archived, and where a new program or initiative should fit.
+Read `.plans/STATE.md` first to understand the current initiative stack, what is already active or archived, and where a new program or initiative should fit.
 
 ### 1) Read the brief and identify planning boundaries
 
@@ -144,7 +144,7 @@ If useful, also create:
 - `04-rollout-notes.md`
 - `05-open-questions.md`
 
-`03-handoff.md` should make the next refinement wave explicit and name the epic folders to create or refresh under `plans/epics/{epic_name}/`.
+`03-handoff.md` should make the next refinement wave explicit and name the epic folders to create or refresh under `.plans/epics/{epic_name}/`.
 
 ### 7) Prepare epic refinement inputs
 
@@ -160,7 +160,7 @@ For each slice, create a compact refinement seed inside `03-handoff.md` that inc
 
 ### 8) Sync durable state
 
-After writing or updating program and initiative artifacts, update `plans/STATE.md` in the same pass.
+After writing or updating program and initiative artifacts, update `.plans/STATE.md` in the same pass.
 
 At minimum:
 
@@ -172,7 +172,7 @@ At minimum:
 ### 9) Use OpenCode-native orchestration when continuing planning
 
 - Use the OpenCode native task tracker for current-session execution state.
-- Use `plans/STATE.md` as the durable current-state index and update it whenever initiative or epic-seed state changes.
+- Use `.plans/STATE.md` as the durable current-state index and update it whenever initiative or epic-seed state changes.
 - Use `Read`, `Grep`, and `Glob` to gather only the necessary repo context.
 - Use OpenCode subagents when planning can safely fan out.
 
@@ -184,6 +184,6 @@ If the user wants decomposition only, stop after writing the program and initiat
 - Do not invent concrete schemas, migrations, or business logic from a high-level brief.
 - Separate rollout-sensitive infrastructure from user-facing slices when that reduces risk.
 - Keep names explicit and boring.
-- Reserve `initiatives/` for implementation initiatives, `plans/epics/` for refined epic context, `plans/` for active implementation-ready feature plans, and `plans/completed/` for archived finished features.
+- Reserve `initiatives/` for implementation initiatives, `.plans/epics/` for refined epic context, `.plans/` for active implementation-ready feature plans, and `.plans/completed/` for archived finished features.
 - Prefer one plan per independently reviewable capability.
 - If a slice cannot be validated on its own, it is probably not a good slice yet.

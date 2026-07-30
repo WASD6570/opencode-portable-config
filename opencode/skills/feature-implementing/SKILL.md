@@ -1,6 +1,6 @@
 ---
 name: feature-implementing
-description: Execute a feature plan produced by feature-planning (execution-first with feature-driving task loop)
+description: Use ONLY when the user explicitly requests execution of an existing feature plan under .plans
 compatibility: opencode
 ---
 
@@ -10,12 +10,12 @@ compatibility: opencode
 - Work strictly in plan order, resuming from last recorded progress.
 - Convert each plan step into an explicit OpenCode native task checklist.
 - Implement tasks immediately with a tight edit -> test -> log loop.
-- Persist context between agents through accurate task state, synchronized repo-local `plans/STATE.md`, and clear handoff summaries.
+- Persist context between agents through accurate task state, synchronized repo-local `.plans/STATE.md`, and clear handoff summaries.
 - Never move planning artifacts into global config.
 
 ## When to use me
 
-Use this after `feature-planning` has produced an active plan in `plans/{feature_name}/`.
+Use this after `feature-planning` has produced an active plan in `.plans/{feature_name}/`.
 
 Use this only when the user has explicitly asked to continue into implementation. Do not auto-chain into this skill just because refinement or planning finished.
 
@@ -23,19 +23,19 @@ Use this only when the user has explicitly asked to continue into implementation
 
 ### 0) Locate plan and load overview
 
-1. Read `plans/STATE.md` first and confirm the active plan is actually ready to implement, in progress, or the next planned item.
-2. Locate the active plan for the feature name in `plans/{feature_name}/`.
-3. If the feature only exists in `plans/epics/{feature_name}/`, stop and refine it with `program-refining`, then `feature-planning`, before implementing.
-4. If the feature only exists in `plans/completed/{feature_name}/`, treat it as already completed historical context.
+1. Read `.plans/STATE.md` first and confirm the active plan is actually ready to implement or in progress.
+2. Locate the active plan for the feature name in `.plans/{feature_name}/`.
+3. If the feature only exists in `.plans/epics/{feature_name}/`, stop and run `feature-planning` before implementing.
+4. If the feature only exists in `.plans/completed/{feature_name}/`, treat it as already completed historical context.
 5. Always load `00-overview.md` before any step.
-6. If the active plan came from an epic, load only the relevant refinement docs from `plans/epics/{epic_name}/`.
+6. If the active plan came from an epic, load only the relevant refinement docs from `.plans/epics/{epic_name}/`.
 7. Load only the relevant initiative docs under `initiatives/{initiative_name}/` and relevant program docs under `docs/specs/{program_name}/` when they materially affect the feature.
 
 ### 1) Determine starting point
 
 - Resume from the last completed step you can verify from repository state and current handoff context.
 - Otherwise start at the first step file.
-- Mark the feature `in_progress` in `plans/STATE.md` as soon as execution actually starts.
+- Mark the feature `in_progress` in `.plans/STATE.md` as soon as execution actually starts.
 
 ### 2) Create and maintain the task queue
 
@@ -96,17 +96,17 @@ At the end of each step, capture in the handoff summary:
 - any assumptions made
 - test handoff details when implementation for the step is complete
 
-Also update `plans/STATE.md` whenever step completion changes feature status, blockers, next step, or parallelization state.
+Also update `.plans/STATE.md` whenever step completion changes feature status, blockers, next step, or parallelization state.
 
-### 8) Mandatory review handoff
+### 8) Review handoff
 
-- After any code-changing implementation pass, launch the required fresh-context reviewer pass before considering the feature ready for testing or closure.
-- Always run `code-reviewer`; add any required specialist reviewer based on the touched surface.
+- Reviews are advisory, not an automatic completion gate.
+- Run `code-reviewer` or a specialist reviewer only when the user explicitly requests that review.
 - Include the core intent set in the reviewer artifact bundle: user request, active plan step, changed files or diff summary, and relevant repo context.
-- If findings are clear from the request, plan, diff, and repo context, fix them before handoff instead of deferring them.
+- Reviewer findings do not authorize expanding the requested implementation scope.
 
 ### 9) Completion handoff
 
-- This skill does not own final archive or finalization. Leave completed implementation in `plans/{feature_name}/` and mark it `ready_for_testing` in `plans/STATE.md`.
-- Keep partially implemented or blocked work in `plans/{feature_name}/` until `feature-testing` archives the feature or records a blocker.
+- This skill does not own final archive or finalization. Leave completed implementation in `.plans/{feature_name}/` and mark it `ready_for_testing` in `.plans/STATE.md`.
+- Keep partially implemented or blocked work in `.plans/{feature_name}/` until the user explicitly requests testing or finalization.
 - Treat a clean `ready_for_testing` handoff as the completion boundary for this skill.

@@ -1,51 +1,51 @@
 ---
 name: program-refining
-description: Turn initiative seeds into refined epic context that is ready for feature-planning
+description: Use ONLY when the user explicitly requests refinement of existing initiative seeds into durable epic context
 compatibility: opencode
 ---
 
 ## What I do
 
-- Enforce the planning flow `initiatives -> epics -> plans`.
-- Read initiative handoff seeds and materialize or refresh refined epic context under repo-local `plans/epics/{epic_name}/`.
-- Compare the seed and epic context against initiative docs, active plans in `plans/`, and completed plans in `plans/completed/`.
+- Enforce the planning flow `initiatives -> epics -> .plans`.
+- Read initiative handoff seeds and materialize or refresh refined epic context under repo-local `.plans/epics/{epic_name}/`.
+- Compare the seed and epic context against initiative docs, active plans in `.plans/`, and completed plans in `.plans/completed/`.
 - Decide what is already done, what is still missing, and which child features should be handed to `feature-planning`.
-- Keep repo-local `plans/STATE.md` and the relevant initiative handoff in sync so later agents can see what is ready next without rereading the whole planning stack.
+- Keep repo-local `.plans/STATE.md` and the relevant initiative handoff in sync so later agents can see what is ready next without rereading the whole planning stack.
 - Never write planning artifacts under `~/.config/opencode`.
 - Stop before implementation.
 
 ## When to use me
 
-Use this after `program-planning` when an initiative has identified one or more epic seeds that still need to become refined epic context.
+Use this only when the user explicitly asks to continue an existing durable planning workflow by refining initiative seeds.
 
 Do not use this for a single bounded feature that is already ready for `feature-planning`.
 
 ## Repo-local planning assumptions
 
 - `initiatives/{initiative_name}/` is the parent layer that defines the slice queue, planning waves, and epic seeds.
-- `plans/epics/{epic_name}/` holds refined epic context that is ready to feed `feature-planning`.
-- `plans/{feature_name}/` holds active implementation-ready feature plans.
-- `plans/completed/{feature_name}/` holds completed read-only history.
-- `plans/STATE.md` is the repo-level source of truth for current planning and execution status.
+- `.plans/epics/{epic_name}/` holds refined epic context that is ready to feed `feature-planning`.
+- `.plans/{feature_name}/` holds active implementation-ready feature plans.
+- `.plans/completed/{feature_name}/` holds completed read-only history.
+- `.plans/STATE.md` is the repo-level source of truth for current planning and execution status.
 - `docs/specs/` remains the parent decomposition and product-constraint layer when needed.
 
 ## How I work
 
 ### 0) Load durable state first
 
-1. Read `plans/STATE.md` before refinement.
-2. If repo state and `plans/STATE.md` disagree, resolve the mismatch in the same pass instead of silently trusting one source.
+1. Read `.plans/STATE.md` before refinement.
+2. If repo state and `.plans/STATE.md` disagree, resolve the mismatch in the same pass instead of silently trusting one source.
 
 ### 1) Load only the relevant planning context
 
 For the active initiative seed or epic:
 
 1. Read only the relevant initiative docs under `initiatives/{initiative_name}/`, especially the active slice entry and epic seed in `03-handoff.md`.
-2. If `plans/epics/{epic_name}/00-overview.md` already exists, read it as refined epic context.
+2. If `.plans/epics/{epic_name}/00-overview.md` already exists, read it as refined epic context.
 3. If the epic folder does not exist yet, derive the initial refined epic context from the initiative handoff seed and create the epic scaffold first.
 4. Read only the relevant program docs under `docs/specs/{program_name}/` when they materially constrain the epic.
-5. Read direct prerequisite active plans under `plans/` only when they affect slice boundaries.
-6. Read direct prerequisite completed plans under `plans/completed/` only when they affect what is already done or what constraints must carry forward.
+5. Read direct prerequisite active plans under `.plans/` only when they affect slice boundaries.
+6. Read direct prerequisite completed plans under `.plans/completed/` only when they affect what is already done or what constraints must carry forward.
 
 ### 2) Determine refinement status
 
@@ -71,7 +71,7 @@ Prefer the smallest independently reviewable slices. Do not bundle unrelated wor
 
 ### 4) Write refined epic artifacts inside the epic folder
 
-If the epic does not exist yet, create `plans/epics/{epic_name}/00-overview.md` first from the initiative seed.
+If the epic does not exist yet, create `.plans/epics/{epic_name}/00-overview.md` first from the initiative seed.
 
 Then write or update:
 
@@ -86,7 +86,7 @@ These files should let `feature-planning` start without rereading the whole epic
 
 After updating the epic files, update the smallest durable state surfaces that changed:
 
-- `plans/STATE.md`
+- `.plans/STATE.md`
 - the relevant initiative `03-handoff.md`
 
 Keep it obvious which epic is next and which epics are safe in parallel.
@@ -94,19 +94,18 @@ Keep it obvious which epic is next and which epics are safe in parallel.
 ### 6) Respect plan-state boundaries
 
 - Do not treat the epic itself as implementation-ready; it is refined enough for `feature-planning`, not `feature-implementing`.
-- Do not write active feature plans to `plans/{feature_name}/` unless the user explicitly asks you to continue into `feature-planning`.
-- Do not move finished work out of `plans/completed/`.
+- Do not write active feature plans to `.plans/{feature_name}/` unless the user explicitly asks you to continue into `feature-planning`.
+- Do not move finished work out of `.plans/completed/`.
 - Do not skip the epic layer.
 
 ## Handoff to feature-planning
 
 After this skill finishes:
 
-1. Read `plans/epics/{epic_name}/92-refinement-handoff.md`.
-2. Pick the next bounded child feature from that handoff.
-3. Run `feature-planning` for that child feature.
-4. Create the active implementation-ready plan under `plans/{feature_name}/`.
-5. Stop after the active plan exists unless the user explicitly asks to continue into `feature-implementing`.
+1. Read `.plans/epics/{epic_name}/92-refinement-handoff.md`.
+2. Identify the next bounded child feature from that handoff.
+3. Report the recommended next feature and stop.
+4. Run `feature-planning` only if the user explicitly asked to continue into that workflow.
 
 ## Stop conditions
 

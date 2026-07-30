@@ -1,6 +1,6 @@
 ---
 name: go-reviewer
-description: Review Go changes for idioms, concurrency safety, determinism, and live-system correctness
+description: Use ONLY when the user explicitly asks for specialist review of Go concurrency, determinism, or runtime behavior
 compatibility: opencode
 ---
 
@@ -11,10 +11,11 @@ compatibility: opencode
 - Check concurrency, context propagation, error handling, validation, determinism, and performance.
 - Apply repo-local runtime-boundary and reliability rules.
 - Return prioritized findings with concrete remediation guidance.
+- Stay review-only unless the user explicitly asks for code changes.
 
 ## When to use me
 
-Use this for Go diffs, service reviews, handler reviews, worker or job logic, replay-sensitive code, adapters, and shared Go libraries.
+Use this only when the user explicitly asks for Go-specific review. Focus on concurrency, cancellation, resource lifecycle, ordering, determinism, and live or replay behavior rather than repeating generic review findings.
 
 ## Review workflow
 

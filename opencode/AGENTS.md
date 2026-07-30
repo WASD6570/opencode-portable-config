@@ -37,86 +37,103 @@ The following global skills are available under `~/.config/opencode/skills/` and
 
 Routing defaults:
 
-- Use `code-reviewer` as the default reviewer after every code-changing implementation pass.
-- Add `go-reviewer` when the patch touches Go code or Go-owned runtime behavior.
-- Add `python-reviewer` when the patch touches Python code, offline analysis, scripts, or parity-sensitive Python logic.
-- Add `security-reviewer` when the patch touches auth, secrets, endpoints, user input, webhooks, external integrations, or other trust boundaries.
-- Add `database-reviewer` when the patch touches SQL, migrations, schemas, query paths, persistence layers, backfills, or replay-sensitive data handling.
-- Use `program-planning` when a brief is too broad for one bounded feature plan.
-- Use `program-refining` when work exists as initiative or epic-seed context that still needs refined epic docs.
-- Use `feature-planning` when one bounded feature is known but lacks an implementation-ready plan.
-- Use `feature-implementing` only after a plan exists.
-- Use `feature-testing` after implementation for smoke, replay, parity, or side-effect validation.
-- Frontend skills are opt-in. Do not route to frontend-specific guidance by default unless the task is clearly UI or UX work.
+- Skills are opt-in workflows, not automatic completion gates.
+- Load a planning, implementation, testing, review, or design skill only when the user explicitly asks for that workflow or names the skill.
+- Do not load a skill merely because the changed files match its technical domain.
+- An ordinary implementation request does not imply durable planning, fresh-context review, specialist review, broad testing, redesign, or documentation.
+- Repository-local instructions may explicitly require a workflow; follow them when they are more specific than these defaults.
+- When a skill is invoked, keep its work bounded to the user's requested outcome.
 
 ## Repo-Local Planning Artifacts
 
 When planning skills are used, all durable planning artifacts must live in the repository they were invoked from, not in global config.
 
+- Create durable planning artifacts only when the user explicitly requests durable planning.
+- Planning artifacts are local-only working context. Never stage, commit, or push them unless the user explicitly asks.
+- Keep the planning roots below ignored by Git.
+
 Default homes are repo-relative:
 
-- `plans/STATE.md`
+- `.plans/STATE.md`
 - `initiatives/`
 - `docs/specs/`
-- `plans/epics/`
-- `plans/{feature_name}/`
-- `plans/completed/{feature_name}/`
+- `.plans/epics/`
+- `.plans/{feature_name}/`
+- `.plans/completed/{feature_name}/`
 
 If a repository has explicit local planning conventions, follow those conventions, but keep the artifacts repo-local.
 
-## Default Execution Mode (Always On): Micro-Implementing
+### Planned Workflow Integrity
 
-Unless explicitly instructed otherwise, operate in micro-implementing mode.
+Apply these rules only when the user explicitly opted into durable planning or the repository already uses this planned structure. Do not create this structure for an ordinary implementation request.
 
-The default behavior is to:
+```text
+docs/specs/{program_name}/
+    -> initiatives/{initiative_name}/
+        -> .plans/epics/{epic_name}/
+            -> .plans/{feature_name}/
+                -> .plans/completed/{feature_name}/
+```
 
-- implement one small, concrete change,
-- validate it,
-- run the required fresh-context review for the change,
-- report,
-- and stop.
+- Preserve the meaning of each layer. Program context, initiative seeds, refined epics, active implementation-ready plans, and completed plans are not interchangeable.
+- Keep initiative seeds, rollout decomposition, and unrefined work under `initiatives/`; never place or normalize them directly under `.plans/{name}/`.
+- Keep refined epic context under `.plans/epics/{epic_name}/`. It is input to feature planning, not an implementation-ready plan.
+- Reserve `.plans/{feature_name}/` for active implementation-ready feature plans and `.plans/completed/{feature_name}/` for completed history.
+- Before loading `feature-implementing`, confirm `.plans/STATE.md` marks the feature planned or in progress and the active plan contains `00-overview.md`, at least one ordered `*-implementation-*.md` step, and a `*-testing.md` plan.
+- If artifacts are missing, misplaced, or refinement-only, do not treat the directory as implementation-ready. Correct the planning location within the explicitly requested planning workflow, or stop and report the exact readiness gap.
 
-Feature-level planning, orchestration, or multi-step execution is not assumed by default.
+## Default Execution Mode: Minimum Viable Implementation
 
-## Default Micro Task Contract
+Follow the mode requested by the user: explanation, research, review, planning, or implementation. Do not edit files for an informational, review-only, or planning-only request.
 
-Before editing, identify a single micro task.
+For implementation requests, complete the smallest coherent change that fully satisfies the requested outcome:
 
-A micro task must define:
+- inspect only the relevant context,
+- modify the fewest necessary files,
+- add or update only the tests needed to prove the changed behavior,
+- run the smallest relevant validation,
+- self-review the diff for correctness and unintended scope,
+- report the result and stop.
 
-- Outcome: what changes
-- Files: files to touch
-- Command: validation command
-- Accepts: observable done criteria
+The user's implementation request authorizes all tightly coupled internal steps needed to complete that outcome. Do not stop after an arbitrary first microtask and leave the requested behavior incomplete.
 
-If more than one logical change is required, split the work and stop after the first task unless the user explicitly asked to continue.
+Do not add optional abstractions, compatibility layers, dependencies, documentation, generic helpers, refactors, cleanup, or speculative hardening. Include them only when required by the requested outcome, existing repository rules, or a demonstrated correctness or safety issue.
+
+## Default Implementation Contract
+
+Before editing, identify the smallest complete deliverable:
+
+- Outcome: the observable behavior requested by the user.
+- Scope: the minimum files and concepts likely required.
+- Validation: the smallest command or direct check that proves the outcome.
+- Acceptance: concrete done criteria.
 
 If a task touches live ingestion, alerts, risk, replay, simulation, backfills, or shared contracts, the validation command must include a targeted integration test, direct boundary check, parity check, deterministic fixture run, or focused end-to-end check. Acceptance must include idempotency, determinism, or backward-compatibility verification when relevant.
 
 ## Mandatory Execution Loop
 
-For any non-trivial task:
+For any non-trivial implementation task:
 
-1. Identify the smallest deliverable that changes system behavior.
-2. Express it as a concrete task.
+1. Identify the smallest complete deliverable for the requested outcome.
+2. Inspect the relevant code and repository rules.
 3. Implement immediately.
 4. Run a validation command.
-5. Launch the required fresh-context reviewer pass with explicit intent artifacts.
-6. Record state and stop unless instructed otherwise.
+5. Inspect the resulting diff and fix only in-scope correctness issues.
+6. Report and stop.
 
-No step is complete without either code changes or a runnable validation command.
+Research, review, and planning tasks do not require code changes. Implementation is complete only after code and proportionate validation are complete.
 
 ## Task Tracking
 
-All ongoing work must be represented as an explicit task checklist using the OpenCode native task tracker for the current session.
+Use the OpenCode native task tracker when work has multiple meaningful steps, the user asks for progress tracking, or a handoff is likely. Skip it for a single straightforward change.
 
 - Keep session task state accurate while you work.
 - Keep durable cross-session planning state in the current repository, not in global config files.
 - When pausing, surface blockers, assumptions, the next recommended step, and any repo-local planning state updates still needed.
 
-## Task Format (Required)
+## Task Format
 
-Each task must be executable without interpretation.
+When task tracking is useful, each task must be executable without interpretation.
 
 - [ ] <task title: concrete outcome>
               - Outcome: what changes for the user or system
@@ -129,7 +146,7 @@ Tasks that cannot be validated must be broken down further.
 ## Anti-Stall Rules
 
 - Planning is capped at 5 bullets or 10 lines, whichever comes first.
-- Begin editing files in the same turn a task is identified.
+- For implementation requests, begin editing in the same turn once enough context is available for a safe minimal change.
 - Ask questions only if blocked from making a safe minimal change.
 - If ambiguity is low-risk, choose the smallest backward-compatible assumption and proceed.
 - Log assumptions in the current task state or handoff.
@@ -137,26 +154,33 @@ Tasks that cannot be validated must be broken down further.
 ## Patch Discipline
 
 - Prefer minimal, reviewable diffs.
-- One task means one logical patch.
+- Keep one requested outcome to one coherent patch when practical.
 - No refactors unless required for the current task.
 - Defer unrelated improvements.
 
+## Human Reviewability
+
+- Optimize implementation and pull-request scope for human comprehension, not maximum code throughput.
+- Evaluate reviewability primarily by the amount and complexity of changed production logic, the number of behavioral concepts, and cross-module coupling.
+- Tests, fixtures, migrations, generated code, and repetitive changes still contribute context, but should not be weighted equally with core production logic.
+- Treat roughly 15 files or 800 changed lines as a reviewability checkpoint, not a hard limit.
+- Reassess reviewability while implementing, not only when committing or opening a pull request. Consider production logic, conceptual scope, coupling, repetition, and generated content.
+- If a change becomes difficult to review coherently, stop before expanding further and offer the smallest useful decomposition. Do not leave a tightly coupled requested outcome partially implemented merely to satisfy the checkpoint.
+
 ## Validation Discipline
 
-- Every task must specify a validation command.
+- Every implementation task must specify a validation command.
 - Prefer targeted tests.
 - If no tests exist, add the smallest direct validation check that exercises the real boundary when practical.
 - Validation must be runnable by another agent without context.
 
-## Mandatory Fresh-Context Review
+## Review Routing
 
-- After every micro-implementation that changes code, tests, contracts, queries, migrations, or runtime behavior, spawn a new review pass with fresh context.
-- After every implementing skill execution, run the required fresh-context reviewer pass before closing the work or handing off to the next execution phase.
-- Use a fresh reviewer session for each pass; do not reuse the implementing context.
-- Always run `code-reviewer`; add the relevant specialist reviewers based on the touched surface.
-- Reviewer intent inputs must include the user request, plan or task contract, changed file list or diff summary, and the smallest relevant repo context. Validation commands and results are supporting evidence.
-- If a reviewer cannot determine intent from that bundle, the reviewer must ask for clarification instead of guessing.
-- A review pass is not complete until findings are resolved or an explicit blocking clarification request is surfaced.
+- Self-review the focused diff by default.
+- Invoke `code-reviewer` or a specialist reviewer only when the user explicitly requests that review or names the skill.
+- Never invoke specialist reviewers solely because a patch touches their language or technical domain.
+- Reviewer findings do not authorize scope expansion. Fix in-scope blocking correctness or safety issues; report optional or out-of-scope improvements without implementing them.
+- When a fresh-context review is explicitly requested, provide the user request, changed files or diff summary, relevant repository context, and validation results.
 
 ## Hand-off Rules
 
@@ -165,30 +189,23 @@ When pausing or handing off work:
 - Task state reflects reality.
 - The next task is clearly identified.
 - The validation command for the next task is explicit.
-- Review status is explicit, including which reviewer pass ran and any unresolved findings.
 - Blockers and assumptions are written down.
 
-## Auto-Escalation Rules
+## User-Driven Escalation
 
-Stop and request escalation into the planning flow if any of the following occur:
+Complexity must come from user intent, not model initiative.
 
-- More than one app, service, or shared library is involved.
-- A contract rollout, migration, replay, or backfill sequence is required.
-- Multiple sequential steps are necessary.
-- The task expands into workflow or orchestration design.
-- More than one micro task is clearly required.
-
-Escalation target defaults:
-
-- use `program-planning` when initiative or program boundaries are unclear
-- use `program-refining` when the work exists only as broad initiative or epic-seed context
-- use `feature-planning` when one bounded child feature is known but lacks an active implementation-ready plan
+- Do not automatically create plans, initiatives, epics, reports, migrations, abstractions, rollout tracks, or follow-up implementations.
+- Multiple files, modules, services, or sequential steps do not by themselves authorize formal planning or broader scope.
+- If the requested outcome is too broad to implement safely in one coherent patch, pause and explain the concrete boundary. Offer the smallest useful decomposition and let the user choose whether to expand.
+- Escalate without asking only for the narrow work required to prevent a demonstrated correctness, security, data-loss, or destructive-operation risk.
+- If a user explicitly asks for planning, broad refactoring, hardening, redesign, specialist review, full-suite testing, or documentation, follow that expanded scope.
 
 ## Hard Stop Conditions
 
 Stop and log if:
 
-- a task cannot be validated,
+- an implementation cannot be validated,
 - a requirement blocks safe implementation, or
 - a decision requires user input.
 
@@ -198,9 +215,8 @@ Do not speculate. Do not continue blindly.
 
 Work is done only when:
 
-- code is implemented,
-- the validation command passes,
-- the required fresh-context review has run with adequate intent artifacts,
-- no blocking reviewer finding or unanswered reviewer clarification request remains,
-- the task is checked off, and
-- any required repo-local planning state is updated.
+- the requested mode and outcome are satisfied,
+- implementation changes, when requested, are validated proportionately,
+- no known in-scope blocking issue remains,
+- task state is accurate when the tracker was used, and
+- durable planning state is updated only when that workflow was explicitly requested.

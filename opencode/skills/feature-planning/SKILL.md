@@ -1,6 +1,6 @@
 ---
 name: feature-planning
-description: Plan features to prevent context rot
+description: Use ONLY when the user explicitly requests a durable implementation plan for one bounded feature
 compatibility: opencode
 ---
 
@@ -9,35 +9,35 @@ compatibility: opencode
 - Gather requirements and confirm scope and constraints for one bounded child feature.
 - Ask clarifying questions only when the repo and request do not provide enough context for a safe plan.
 - Produce a structured plan with implementation order.
-- Write active implementation-ready plan artifacts to repo-local `plans/{feature_name}/` with overview, implementation steps, and testing plan.
-- Treat `plans/epics/{epic_name}/` as refined source context that is ready to feed this skill.
-- Treat `plans/completed/{feature_name}/` as read-only archive for already-finished features.
-- Keep repo-local `plans/STATE.md` and the smallest relevant parent planning doc synchronized with the new plan state.
+- Write active implementation-ready plan artifacts to repo-local `.plans/{feature_name}/` with overview, implementation steps, and testing plan.
+- Treat `.plans/epics/{epic_name}/` as refined source context that is ready to feed this skill.
+- Treat `.plans/completed/{feature_name}/` as read-only archive for already-finished features.
+- Keep repo-local `.plans/STATE.md` and the smallest relevant parent planning doc synchronized with the new plan state.
 - Stop after the plan is written and hand back to the user before `feature-implementing` unless the user explicitly asked to continue into implementation.
 
 ## When to use me
 
-Use this for a single bounded child feature that needs a clear, durable active plan across agents.
+Use this only when the user explicitly asks for a clear, durable feature plan across agents or sessions. Do not use it for an ordinary implementation request.
 
 Do not use this for smoke-only or integration-only validation work. If the work is just proving an already-implemented flow, run direct validation or use `feature-testing` instead of writing plan artifacts.
 
-If the work still exists only as an initiative seed and has not been materialized under `plans/epics/{epic_name}/`, stop and run `program-refining` first.
+If the user explicitly asks to continue an existing initiative workflow and the work still exists only as an initiative seed, run `program-refining` first. A standalone bounded feature does not require an initiative or epic layer.
 
 ## How I work
 
-1. Read `plans/STATE.md` first to confirm the feature is actually the next or a parallel-safe item.
+1. Read `.plans/STATE.md` when it exists to understand active planning state; current user intent remains authoritative.
 2. Confirm feature name and target area of the codebase.
 3. Load the relevant parent context first when the feature comes from a larger initiative:
    - relevant initiative docs under `initiatives/{initiative_name}/`
    - relevant program docs under `docs/specs/{program_name}/` when defaults, metrics, or sequencing materially affect the feature
-   - relevant refined epic docs under `plans/epics/{epic_name}/`
-   - direct prerequisite history under `plans/completed/{feature_name}/` only when prior finished slices materially constrain the new plan
+   - relevant refined epic docs under `.plans/epics/{epic_name}/`
+   - direct prerequisite history under `.plans/completed/{feature_name}/` only when prior finished slices materially constrain the new plan
 4. Infer as much as possible from the repo first, then ask only blocking questions.
 5. Check project-specific constraints as needed:
    - ownership and placement in the repo
    - runtime or offline boundaries
    - contract, fixture, replay, parity, migration, or rollout impacts
-6. Draft the plan and write it to `plans/{feature_name}/` using this structure:
+6. Draft the plan and write it to `.plans/{feature_name}/` using this structure:
    - `00-overview.md`
    - `01-implementation-<module>.md`, `02-implementation-<module>.md`, ...
    - `0n-testing.md` or `04-testing.md` (required)
@@ -47,16 +47,16 @@ If the work still exists only as an initiative seed and has not been materialize
    - expected side effects, artifacts, or state transitions to verify
    - replay, determinism, and parity checks when relevant
 8. Record archive intent explicitly:
-   - active plans live under `plans/{feature_name}/` only while work is still being implemented or validated
-   - after a passing `feature-testing` run, move the full plan directory and `testing-report.md` to `plans/completed/{feature_name}/`
+   - active plans live under `.plans/{feature_name}/` only while work is still being implemented or validated
+   - archive under `.plans/completed/{feature_name}/` only when the user explicitly requests planning finalization
 9. Sync durable planning state:
-   - update `plans/STATE.md`
+   - update `.plans/STATE.md`
    - update the relevant initiative `03-handoff.md` and, when needed, epic handoff or refinement docs
 10. Pause at the implementation boundary unless the user explicitly asked to continue into implementation.
 
 ## Context discipline
 
-- Do not read unrelated feature plans under `plans/`, unrelated epics under `plans/epics/`, or unrelated completed plans under `plans/completed/`.
+- Do not read unrelated feature plans under `.plans/`, unrelated epics under `.plans/epics/`, or unrelated completed plans under `.plans/completed/`.
 - Do not use this skill to turn initiative seeds into epic context; that belongs to `program-refining`.
 - Read only the relevant initiative docs under `initiatives/` and relevant program docs under `docs/specs/` for the active feature.
 - Only inspect files required for the current feature being planned.
@@ -89,6 +89,6 @@ If the work still exists only as an initiative seed and has not been materialize
 - Specify concrete endpoint, CLI, replay, or job sequence and required inputs.
 - Specify verification checklist for side effects, artifacts, persisted state, and logs as needed.
 - Add replay determinism and parity checks when the feature depends on shared algorithms or fixtures.
-- Include expected output artifact path: `plans/{feature_name}/testing-report.md` while the feature is active.
+- Include a testing-report artifact path only when the user requested durable test reporting.
 
 Never create a feature plan whose only purpose is smoke coverage, integration proof, or test orchestration.

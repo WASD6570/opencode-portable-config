@@ -1,6 +1,6 @@
 ---
 name: python-reviewer
-description: Review Python research and offline-analysis code for safety, clarity, and reproducibility
+description: Use ONLY when the user explicitly asks for specialist review of Python reproducibility, parity, or data workflows
 compatibility: opencode
 ---
 
@@ -11,10 +11,11 @@ compatibility: opencode
 - Check reproducibility, fixture usage, dependency discipline, and performance where it matters.
 - Enforce repo-local runtime-boundary expectations for Python.
 - Return prioritized findings with concrete fixes and validation guidance.
+- Stay review-only unless the user explicitly asks for code changes.
 
 ## When to use me
 
-Use this for Python diffs, research utilities, notebooks converted to code, analysis jobs, scripts, and parity-sensitive offline logic.
+Use this only when the user explicitly asks for Python-specific review. Focus on reproducibility, parity, environment boundaries, and data-pipeline failure modes rather than repeating generic review findings.
 
 ## Review workflow
 

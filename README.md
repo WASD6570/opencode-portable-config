@@ -7,7 +7,7 @@ This repo manages:
 - `~/.config/opencode/AGENTS.md`
 - `~/.config/opencode/skills/*/SKILL.md`
 
-It does not install or create repo-local planning artifacts such as `plans/`, `initiatives/`, or `docs/specs/`. The bundled planning skills are written so durable artifacts stay in the repository they are invoked from.
+It does not install or create repo-local planning artifacts such as `.plans/`, `initiatives/`, or `docs/specs/`. The bundled planning skills are written so durable artifacts stay in the repository they are invoked from.
 
 For safety, reinstalling onto an already managed target is blocked. Uninstall first, then install the new version.
 

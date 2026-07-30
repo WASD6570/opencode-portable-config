@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: Review changed code for correctness, maintainability, testing gaps, and repo-specific risks
+description: Use ONLY when the user explicitly asks for a code, diff, branch, or pull-request review
 compatibility: opencode
 ---
 
@@ -14,7 +14,7 @@ compatibility: opencode
 
 ## When to use me
 
-Use this after code changes land in the working tree, or when the user asks for a review of a branch, diff, file, or feature.
+Use this only when the user explicitly asks for a review of a branch, diff, file, pull request, or feature. Code changes alone do not trigger this skill.
 
 ## How I work
 

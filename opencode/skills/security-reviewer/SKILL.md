@@ -1,6 +1,6 @@
 ---
 name: security-reviewer
-description: Review changes for secrets, auth flaws, injection risks, unsafe trust boundaries, and production security gaps
+description: Use ONLY when the user explicitly asks for a security or trust-boundary review
 compatibility: opencode
 ---
 
@@ -14,15 +14,9 @@ compatibility: opencode
 
 ## When to use me
 
-Use this for changes involving:
+Use this only when the user explicitly asks for security review. Focus on changed material security boundaries such as authentication, authorization, secrets, cryptography, untrusted input reaching sensitive sinks, webhook verification, uploads, privileged operations, and security-sensitive dependency or permission changes.
 
-- API or webhook endpoints
-- Authentication or operator or admin actions
-- User-controlled input
-- Database queries or persistence
-- External HTTP calls, file access, or command execution
-- Shared contracts or payload verification
-- Dependency updates
+Routine validated input, ordinary persistence, and unchanged trust boundaries do not trigger this skill.
 
 ## Security review assumptions
 

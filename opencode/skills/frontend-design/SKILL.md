@@ -1,6 +1,6 @@
 ---
 name: frontend-design
-description: Create distinctive, production-grade frontend interfaces with high design quality. Use this skill when the user asks to build web components, pages, artifacts, posters, or applications (examples include websites, landing pages, dashboards, React components, HTML/CSS layouts, or when styling or beautifying any web UI). Generates creative, polished code and UI design that avoids generic AI aesthetics.
+description: Use ONLY for explicit styling, redesign, branding, landing-page, or greenfield visual-design requests; not behavior-only frontend work
 license: Complete terms in LICENSE.txt
 ---
 
@@ -10,7 +10,7 @@ The user provides frontend requirements: a component, page, application, or inte
 
 ## Design Thinking
 
-Before coding, understand the context and commit to a bold aesthetic direction:
+Before coding, understand the context and choose an aesthetic direction proportionate to the user's requested creative freedom:
 
 - Purpose: what problem does this interface solve and who uses it?
 - Tone: pick a clear aesthetic direction and execute it with precision.
@@ -36,6 +36,6 @@ Focus on:
 
 Avoid generic AI-generated aesthetics such as overused font stacks, cliched purple-on-white palettes, predictable layouts, and interchangeable component patterns.
 
-Match implementation complexity to the aesthetic vision. Maximalist designs need elaborate code and carefully orchestrated effects. Minimalist designs need restraint, precision, and careful spacing.
+Do not increase implementation complexity solely for aesthetics. Use the simplest implementation that fulfills the requested visual direction.
 
 Preserve existing design systems when the task is inside an established product rather than a greenfield artifact.
