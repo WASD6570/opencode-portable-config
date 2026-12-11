@@ -21,9 +21,11 @@ Use this only when the user explicitly asks for a clear, durable feature plan ac
 
 Do not use this for smoke-only or integration-only validation work. If the work is just proving an already-implemented flow, run direct validation or use `feature-testing` instead of writing plan artifacts.
 
-If the user explicitly asks to continue an existing initiative workflow and the work still exists only as an initiative seed, run `program-refining` first. A standalone bounded feature does not require an initiative or epic layer.
+If an initiative seed still needs refinement, report that prerequisite; run `program-refining` only when explicitly requested or required by repo instructions. A standalone bounded feature does not require an initiative or epic layer.
 
 ## How I work
+
+Resolve planning paths from the current repository root using repo conventions. Before writing, verify plan, state and parent handoff targets are local-only, untracked and Git-ignored. Report any gap rather than changing ignore rules without authorization.
 
 1. Read `.plans/STATE.md` when it exists to understand active planning state; current user intent remains authoritative.
 2. Confirm feature name and target area of the codebase.
@@ -43,14 +45,14 @@ If the user explicitly asks to continue an existing initiative workflow and the 
    - `0n-testing.md` or `04-testing.md` (required)
 7. Prepare testing handoff inputs in the testing file:
    - endpoint, CLI, or job sequence to execute
-   - required env vars and credentials
+   - required environment variable names and access prerequisites, never secret values
    - expected side effects, artifacts, or state transitions to verify
    - replay, determinism, and parity checks when relevant
 8. Record archive intent explicitly:
    - active plans live under `.plans/{feature_name}/` only while work is still being implemented or validated
    - archive under `.plans/completed/{feature_name}/` only when the user explicitly requests planning finalization
 9. Sync durable planning state:
-   - update `.plans/STATE.md`
+   - create or update `.plans/STATE.md`; mark the feature `planned` only once all required files are ready
    - update the relevant initiative `03-handoff.md` and, when needed, epic handoff or refinement docs
 10. Pause at the implementation boundary unless the user explicitly asked to continue into implementation.
 

@@ -27,7 +27,7 @@ Do not use this for a single bounded feature. Use `feature-planning` directly in
 
 ## Repo-local planning assumptions
 
-- Durable planning artifacts live under the current repository root.
+- Resolve paths from the current repository root using repo conventions. Before writing, verify all planning targets, including `docs/specs/` and `initiatives/` files, are local-only, untracked and Git-ignored. Report gaps rather than changing ignore rules without authorization.
 - `.plans/STATE.md` is the durable source of truth for planning and execution state.
 - `initiatives/` holds initiative-level decomposition and handoff docs.
 - `.plans/epics/` holds refined epic context that is ready for `feature-planning`.
@@ -39,7 +39,7 @@ Do not use this for a single bounded feature. Use `feature-planning` directly in
 
 ### 0) Read durable state first
 
-Read `.plans/STATE.md` first to understand the current initiative stack, what is already active or archived, and where a new program or initiative should fit.
+Read `.plans/STATE.md` first if present to identify active and archived work. If absent, initialize it during state sync from verified planning context.
 
 ### 1) Read the brief and identify planning boundaries
 
@@ -139,7 +139,7 @@ For each actual implementation initiative, create `initiatives/{initiative_name}
 - `02-dependencies.md`
 - `03-handoff.md`
 
-If useful, also create:
+When requested and relevant, also create:
 
 - `04-rollout-notes.md`
 - `05-open-questions.md`
@@ -171,12 +171,12 @@ At minimum:
 
 ### 9) Use OpenCode-native orchestration when continuing planning
 
-- Use the OpenCode native task tracker for current-session execution state.
+- Use the OpenCode native task tracker when available for current-session execution state.
 - Use `.plans/STATE.md` as the durable current-state index and update it whenever initiative or epic-seed state changes.
 - Use `Read`, `Grep`, and `Glob` to gather only the necessary repo context.
-- Use OpenCode subagents when planning can safely fan out.
+- Delegate only when permitted and useful; assign one owner per file and verify handoffs before integration.
 
-If the user wants decomposition only, stop after writing the program and initiative artifacts plus `03-handoff.md`.
+Stop after decomposition, handoff and state sync. Continue into `program-refining` only when explicitly requested or required by repo instructions.
 
 ## Decomposition rules
 

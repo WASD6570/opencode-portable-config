@@ -1,6 +1,6 @@
 ---
 name: python-reviewer
-description: Use ONLY when the user explicitly asks for specialist review of Python reproducibility, parity, or data workflows
+description: Use ONLY for explicit Python-specific code review, including reproducibility, parity, and data workflows; not merely because Python files changed
 compatibility: opencode
 ---
 
@@ -11,7 +11,7 @@ compatibility: opencode
 - Check reproducibility, fixture usage, dependency discipline, and performance where it matters.
 - Enforce repo-local runtime-boundary expectations for Python.
 - Return prioritized findings with concrete fixes and validation guidance.
-- Stay review-only unless the user explicitly asks for code changes.
+- Review is read-only. It does not authorize edits, publication, or dataset regeneration.
 
 ## When to use me
 
@@ -22,7 +22,7 @@ Use this only when the user explicitly asks for Python-specific review. Focus on
 1. Identify touched `.py` files and whether they are application code, offline tooling, shared libraries, or test helpers.
 2. Read the changed files and the smallest amount of adjacent context needed to evaluate them.
 3. Check tests, fixtures, and any shared contracts or parity assets affected by the change.
-4. Run focused Python diagnostics when feasible.
+4. Use the project's existing interpreter and permitted read-only checks. Inspect imports, test collection, fixtures, plugins, and automatic fixes before running tools; skip installs, writes, and external calls.
 5. Report only evidence-backed issues.
 
 ## Python review checklist
@@ -64,15 +64,12 @@ Classify findings as:
 For each finding, include:
 
 - Title
-- File reference
-- Issue
+- `path:line` or nearest symbol
+- Triggering input, environment, or fixture and the resulting deviation from the expected contract
 - Why it matters
 - Suggested fix
 
-Finish with:
-
-- `Verdict`: approve, approve with caution, or block
-- `Validation`: commands run, plus the most important remaining gap
+Distinguish observed results from inferred failures and unverified parity. Give a merge recommendation only when relevant and supported. Omit validation details from PR comments unless requested.
 
 ## Python review discipline
 

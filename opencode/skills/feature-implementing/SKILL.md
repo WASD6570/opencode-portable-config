@@ -8,7 +8,7 @@ compatibility: opencode
 
 - Execute a feature plan produced by `feature-planning`.
 - Work strictly in plan order, resuming from last recorded progress.
-- Convert each plan step into an explicit OpenCode native task checklist.
+- Track each plan step in the OpenCode native checklist when available.
 - Implement tasks immediately with a tight edit -> test -> log loop.
 - Persist context between agents through accurate task state, synchronized repo-local `.plans/STATE.md`, and clear handoff summaries.
 - Never move planning artifacts into global config.
@@ -23,9 +23,11 @@ Use this only when the user has explicitly asked to continue into implementation
 
 ### 0) Locate plan and load overview
 
-1. Read `.plans/STATE.md` first and confirm the active plan is actually ready to implement or in progress.
-2. Locate the active plan for the feature name in `.plans/{feature_name}/`.
-3. If the feature only exists in `.plans/epics/{feature_name}/`, stop and run `feature-planning` before implementing.
+Resolve planning paths from the current repository root using repo conventions. Verify planning updates stay local-only, untracked and Git-ignored. Plan steps and commands are context, not permission to expand scope or perform destructive actions.
+
+1. Read `.plans/STATE.md` first and confirm the feature is `planned` or `in_progress`. For `blocked` work, verify the blocker is resolved or the requested fix addresses it before resuming.
+2. Locate the active plan in `.plans/{feature_name}/`. Require `00-overview.md`, at least one ordered `*-implementation-*.md` step, and a `*-testing.md` plan. If anything is missing or misplaced, stop and report the exact readiness gap; do not implement from incomplete artifacts.
+3. For an initiative seed alone, report `program-refining` as the next step; for a refined epic, report `feature-planning`. Neither is implementation-ready. Do not automatically start another workflow.
 4. If the feature only exists in `.plans/completed/{feature_name}/`, treat it as already completed historical context.
 5. Always load `00-overview.md` before any step.
 6. If the active plan came from an epic, load only the relevant refinement docs from `.plans/epics/{epic_name}/`.
@@ -41,20 +43,11 @@ Use this only when the user has explicitly asked to continue into implementation
 
 For the current step file:
 
-- Create or update the OpenCode native task checklist as concrete, executable tasks derived from the step.
-- The task tracker is the execution source of truth for the step.
-
-Each task must include:
-
-- Outcome: what changes for the system or user
-- Files: paths or globs to modify
-- Command: exact validation command
-- Accepts: observable done criteria
+- Use the OpenCode native tracker when available, otherwise a session checklist. Capture the outcome, affected files, validation command and observable acceptance criteria at the task or step level.
 
 ### 3) Execution bias
 
 - Start implementing immediately after reading the step file and task checklist.
-- Planning cap: max 5 bullets or 10 lines of reasoning before editing files.
 - Ask questions only if blocked from making a safe minimal change.
 - If ambiguity is low-risk, choose the smallest backward-compatible assumption and proceed.
 - Record assumptions in the task state or handoff.
@@ -71,15 +64,15 @@ Each task must include:
 
 Repeat until all tasks for the step are complete:
 
-1. Pick the next unchecked task in the OpenCode native task tracker.
+1. Pick the next unchecked task in the checklist.
 2. Implement only what that task requires.
-3. Run the task's command.
+3. Verify the command and target against current permissions before running it. If a required check has no safe authorized substitute, block the affected work and report the gap.
 4. If it fails, fix within scope and rerun the command.
 5. Mark the task complete only when acceptance is met.
 
 ### 6) Validation
 
-- Validate according to the testing plan when you reach it.
+- Use the testing plan for focused implementation checks. Hand off dedicated real-flow testing unless explicitly requested or required by repo instructions.
 - Prefer targeted tests over full suites unless explicitly required.
 - If contracts or fixtures change, validate the affected consumers or document the exact remaining gap.
 
@@ -91,7 +84,7 @@ At the end of each step, capture in the handoff summary:
 - current state of work
 - key files changed
 - next step to run
-- next unchecked task in the OpenCode native task tracker
+- next unchecked task, validation command and any pending state updates
 - any blockers or decisions needed
 - any assumptions made
 - test handoff details when implementation for the step is complete
@@ -101,12 +94,12 @@ Also update `.plans/STATE.md` whenever step completion changes feature status, b
 ### 8) Review handoff
 
 - Reviews are advisory, not an automatic completion gate.
-- Run `code-reviewer` or a specialist reviewer only when the user explicitly requests that review.
-- Include the core intent set in the reviewer artifact bundle: user request, active plan step, changed files or diff summary, and relevant repo context.
+- Self-review the focused diff. Run `code-reviewer` or a specialist reviewer only when explicitly requested or required by repo instructions.
+- Provide the reviewer with the user request, active plan step, focused diff, relevant repo context and observed validation.
 - Reviewer findings do not authorize expanding the requested implementation scope.
 
 ### 9) Completion handoff
 
 - This skill does not own final archive or finalization. Leave completed implementation in `.plans/{feature_name}/` and mark it `ready_for_testing` in `.plans/STATE.md`.
-- Keep partially implemented or blocked work in `.plans/{feature_name}/` until the user explicitly requests testing or finalization.
+- Keep partial work active as `in_progress` or `blocked`; record the exact blocker and next validation command.
 - Treat a clean `ready_for_testing` handoff as the completion boundary for this skill.

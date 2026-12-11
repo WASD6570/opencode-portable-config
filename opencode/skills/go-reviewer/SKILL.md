@@ -1,6 +1,6 @@
 ---
 name: go-reviewer
-description: Use ONLY when the user explicitly asks for specialist review of Go concurrency, determinism, or runtime behavior
+description: Use ONLY for explicit Go-specific code review, including concurrency, determinism, and runtime behavior; not merely because Go files changed
 compatibility: opencode
 ---
 
@@ -11,7 +11,7 @@ compatibility: opencode
 - Check concurrency, context propagation, error handling, validation, determinism, and performance.
 - Apply repo-local runtime-boundary and reliability rules.
 - Return prioritized findings with concrete remediation guidance.
-- Stay review-only unless the user explicitly asks for code changes.
+- Review is read-only. It does not authorize edits, publication, or service changes.
 
 ## When to use me
 
@@ -21,8 +21,8 @@ Use this only when the user explicitly asks for Go-specific review. Focus on con
 
 1. Identify touched `.go` files and the packages they belong to.
 2. Read the modified files plus the nearest tests and interfaces that constrain behavior.
-3. Check whether the code touches ingestion, alerts, replay, simulation, control-plane actions, or shared contracts.
-4. Run focused Go diagnostics when feasible.
+3. Check the module's Go version and trace ownership, cancellation, and shutdown across affected callers.
+4. Use installed, permitted diagnostics only after checking for toolchain or module downloads, test setup writes, and external side effects.
 5. Report only the issues supported by the diff and local context.
 
 ## Go-specific review checklist
@@ -66,15 +66,12 @@ Classify findings as:
 For each finding, include:
 
 - Title
-- File reference
-- Issue
+- `path:line` or nearest symbol
+- Concrete input or possible interleaving, including any relevant synchronization
 - Why it matters in this code path
 - Suggested fix
 
-Finish with:
-
-- `Verdict`: approve, approve with caution, or block
-- `Validation`: commands run, plus any important gaps
+Distinguish observed failures from inferred risks. A clean race run covers only executed paths. Give a merge recommendation only when relevant and supported. Omit validation details from PR comments unless requested.
 
 ## Go review discipline
 

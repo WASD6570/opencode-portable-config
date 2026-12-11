@@ -101,7 +101,17 @@ def validate_repo(root: Path) -> list[str]:
             errors.append(f"missing skill file: {skill_file}")
             continue
         text = skill_file.read_text(encoding="utf-8")
-        match = NAME_RE.search(text)
+        opening, _, rest = text.partition("\n")
+        header, end, body = rest.partition("\n---\n")
+        if opening != "---" or not end or not body.strip():
+            errors.append(f"invalid skill frontmatter or empty body: {skill_file}")
+            continue
+        if not re.search(r"^description:[ \t]+\S", header, re.MULTILINE):
+            errors.append(f"missing skill description: {skill_file}")
+        for link in re.findall(r"\]\(([^)\s]+\.md)(?:#[^)]*)?\)", body):
+            if "://" not in link and not (skill_dir / link).is_file():
+                errors.append(f"missing skill reference: {skill_file} -> {link}")
+        match = NAME_RE.search(header)
         if not match:
             errors.append(f"missing skill name frontmatter: {skill_file}")
             continue

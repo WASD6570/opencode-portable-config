@@ -9,8 +9,8 @@ compatibility: opencode
 - Review code and config changes for security issues before they reach production.
 - Focus on secrets handling, authentication, authorization, user input, external integrations, and dependency risk.
 - Apply repo-local trust boundaries and security expectations.
-- Return prioritized findings with exploit path, impact, and concrete remediation.
-- Stay review-only unless the user explicitly asks for fixes.
+- Return prioritized findings with affected boundary, impact, and concrete remediation.
+- Review is read-only. It does not authorize edits, publication, live probes, or credential use.
 
 ## When to use me
 
@@ -32,7 +32,7 @@ Routine validated input, ordinary persistence, and unchanged trust boundaries do
 1. Identify the changed files and the trust boundaries they cross.
 2. Read the smallest amount of surrounding code needed to trace input to side effect.
 3. Check for security-sensitive sinks: database access, file paths, network egress, auth checks, templating, logging, and secrets.
-4. Run focused searches or audits when they materially improve confidence.
+4. Use permitted local read-only checks. Check upstream validation, middleware, and deployment assumptions before assigning severity.
 5. Report evidence-backed findings by severity.
 
 ## What to look for
@@ -56,9 +56,9 @@ Routine validated input, ordinary persistence, and unchanged trust boundaries do
 
 Use targeted checks that match the touched stack:
 
-- Search changed files for obvious secret patterns and unsafe sinks
-- Web or package changes: targeted audit or lint commands if the repo already supports them
-- Go services: relevant package tests, especially auth, handler, or middleware coverage
+- Inspect relevant source and configuration references without opening secret stores or exposing values in output. Redact sensitive evidence.
+- Prefer existing dependency reports; do not submit project metadata to external audit services without authorization.
+- Inspect relevant auth, handler, or middleware tests for coverage of denied requests.
 - UI: verify whether dangerous HTML injection or client-only authorization assumptions are introduced
 
 Prefer high-signal checks over noisy full-repo scans.
@@ -75,16 +75,12 @@ Classify findings as:
 For each finding, include:
 
 - Title
-- File reference
+- `path:line` or nearest boundary identifier
 - Vulnerability or weakness
-- Exploit path or failure mode
+- Required privileges, missing control, and resulting impact
 - Recommended fix
 
-Finish with:
-
-- `Risk`: low, medium, or high
-- `Verdict`: approve, approve with caution, or block
-- `Validation`: what you checked and what remains unverified
+Distinguish confirmed exposure from assumptions or optional hardening. Give a merge recommendation only when relevant and supported. Omit validation details from PR comments unless requested.
 
 ## Security review discipline
 

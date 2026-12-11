@@ -1,33 +1,33 @@
 ---
 name: web-design-guidelines
-description: Use ONLY when the user explicitly asks to review UI, accessibility, design, UX, or web-interface best practices
+description: Use ONLY for explicit web UI, accessibility, visual design, or UX reviews; not styling implementation or non-UI design reviews
 metadata:
   author: vercel
-  version: "1.1.0"
   argument-hint: <file-or-pattern>
 ---
 
 # Web Interface Guidelines
 
-Review files for compliance with Web Interface Guidelines.
+Locally adapted from Vercel's Web Interface Guidelines. See LICENSE.txt.
 
 ## How It Works
 
-1. Read the specified files, or prompt the user for files or patterns.
-2. Apply only rules relevant to the requested audit and inspected UI surface; do not expand a targeted review into a redesign or general performance project.
-3. Output findings in terse `file:line` format.
+1. Identify the requested surface from the prompt, supplied artifacts, or relevant changes. Ask only if scope remains ambiguous.
+2. Keep reviews read-only. Do not edit, publish, start services, or submit forms on the strength of a review request.
+3. Treat the checklist as context-dependent guidance. Check shared components, native semantics, and product conventions before flagging a defect. Separate preferences from user-facing problems.
 
 ## Rules (Embedded Local Spec)
 
 ### Accessibility
 
-- Icon-only buttons need `aria-label`
-- Form controls need `<label>` or `aria-label`
-- Interactive elements need keyboard handlers
+- Icon-only buttons need an accessible name, including via hidden text or `aria-labelledby`
+- Form controls need accessible names; prefer visible associated labels
+- Verify keyboard operation; native controls generally need no custom key handlers
 - `<button>` for actions, `<a>` or `<Link>` for navigation
-- Images need `alt`
-- Decorative icons need `aria-hidden="true"`
-- Async updates need `aria-live="polite"`
+- Provide meaningful alternatives for informative images and empty `alt` for decorative `<img>` elements
+- Keep decorative icons out of the accessibility tree
+- Announce important status changes when needed; avoid redundant live regions
+- Check contrast, zoom and reflow, and cues beyond color alone
 - Use semantic HTML before ARIA
 - Headings should be hierarchical and main content should have a skip link
 - Heading anchors should have `scroll-margin-top`
@@ -35,6 +35,7 @@ Review files for compliance with Web Interface Guidelines.
 ### Focus States
 
 - Interactive elements need visible focus styles
+- Check logical focus order and modal focus containment, dismissal, and restoration
 - Never remove outlines without a clear replacement
 - Use `:focus-visible` over `:focus` when possible
 - Use `:focus-within` for compound controls
@@ -71,19 +72,19 @@ Review files for compliance with Web Interface Guidelines.
 ### Content Handling
 
 - Text containers must handle long content
-- Flex children need `min-w-0` to allow truncation
+- Check flex minimum sizing when content overflows; `min-width: 0` can allow shrinking
 - Handle empty states gracefully
 - Anticipate short, average, and very long user content
 
 ### Images
 
-- `<img>` needs explicit `width` and `height`
+- Reserve image space with dimensions or a stable aspect ratio to prevent layout shifts
 - Below-fold images should be lazy-loaded
 - Above-fold critical images should be prioritized
 
 ### Performance
 
-- Large lists should be virtualized
+- Consider virtualization only for demonstrated rendering costs; account for keyboard navigation and find-in-page
 - Avoid layout reads in render
 - Batch DOM reads and writes
 - Prefer cheap or uncontrolled inputs when possible
@@ -119,7 +120,7 @@ Review files for compliance with Web Interface Guidelines.
 
 ### Hydration Safety
 
-- Inputs with `value` need `onChange`, or use `defaultValue`
+- In React, verify editable controlled fields update correctly; distinguish intentionally read-only and uncontrolled fields
 - Guard date and time rendering against hydration mismatch
 - Use `suppressHydrationWarning` only where truly needed
 
@@ -145,13 +146,12 @@ Review files for compliance with Web Interface Guidelines.
 - `outline: none` without a replacement
 - click-driven navigation without a real link element
 - clickable `<div>` or `<span>` instead of a button
-- images without dimensions
-- large arrays rendered without virtualization
+- images causing unexpected layout shifts
 - form inputs without labels
-- icon buttons without `aria-label`
+- icon buttons without accessible names
 - hardcoded date or number formats
 - `autoFocus` without clear justification
 
 ## Output Format
 
-Group by file. Use `file:line` format. State issue plus location. Skip explanation unless the fix is non-obvious. If a file is clean, say `pass`.
+Lead with the most consequential findings. Give `file:line` or a visible component and state, the user impact, and a focused correction. Distinguish observed behavior from source inference and untested interactions. If none are found, say so once for the inspected scope; do not infer full accessibility compliance.

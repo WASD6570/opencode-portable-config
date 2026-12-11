@@ -1,10 +1,12 @@
 ---
 name: frontend-design
-description: Use ONLY for explicit styling, redesign, branding, landing-page, or greenfield visual-design requests; not behavior-only frontend work
-license: Complete terms in LICENSE.txt
+description: Use ONLY for explicit visual design or styling work, including redesigns, branding and landing-page creation; not UI audits or behavior-only frontend work
+license: Apache-2.0
 ---
 
-This skill guides creation of distinctive, production-grade frontend interfaces that avoid generic AI aesthetics. Implement real working code with exceptional attention to aesthetic details and creative choices.
+Adapted from Anthropic's frontend-design skill; modified for opt-in routing, scoped design work and validation. See LICENSE.txt.
+
+Match the requested deliverable. For design advice or concepts, respond without editing files. For implementation, keep changes within the requested surface and preserve existing behavior and accessibility unless the task calls for a change.
 
 The user provides frontend requirements: a component, page, application, or interface to build. They may include context about the purpose, audience, or technical constraints.
 
@@ -17,7 +19,7 @@ Before coding, understand the context and choose an aesthetic direction proporti
 - Constraints: technical requirements, performance, accessibility, and any existing design system.
 - Differentiation: decide what makes the interface memorable.
 
-Then implement working code that is:
+When implementation is requested, deliver working code that is:
 
 - production-grade and functional
 - visually striking and cohesive
@@ -39,3 +41,5 @@ Avoid generic AI-generated aesthetics such as overused font stacks, cliched purp
 Do not increase implementation complexity solely for aesthetics. Use the simplest implementation that fulfills the requested visual direction.
 
 Preserve existing design systems when the task is inside an established product rather than a greenfield artifact.
+
+Reuse existing components, tokens, and assets before adding styles. Avoid unrequested dependencies, external font services, and unrelated redesigns. Check the changed layout at relevant sizes, keyboard focus, and reduced motion where applicable. Distinguish rendered observations from source-only checks.

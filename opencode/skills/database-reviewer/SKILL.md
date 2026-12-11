@@ -11,7 +11,7 @@ compatibility: opencode
 - Focus on indexing, query shape, transaction boundaries, locking, constraints, and security.
 - Apply repo-local rules around contracts, rollout risk, determinism, and retry-safe behavior.
 - Return prioritized findings with concrete remediation guidance.
-- Stay review-only unless the user explicitly asks for code changes.
+- Review is read-only. It does not authorize fixes, publication, database access, or data changes.
 
 ## When to use me
 
@@ -56,8 +56,8 @@ Routine ORM or repository calls that follow established patterns do not trigger 
 Use what the repo and environment actually support:
 
 - Read queries and migrations directly; reason from access patterns first
-- Run targeted application tests that exercise the touched persistence layer
-- Use local explain-plan or database commands only if a safe connection and context are already available
+- Inspect setup and teardown before considering tests; skip runners that migrate, reset, seed, or write data during review.
+- Prefer existing query plans. Only use permitted read-only diagnostics against an explicitly authorized target. `EXPLAIN ANALYZE` executes the statement; a configured connection is not permission.
 
 Avoid pretending to validate with database commands when no database access exists.
 
@@ -73,15 +73,12 @@ Classify findings as:
 For each finding, include:
 
 - Title
-- File reference
-- Issue
+- `path:line` or nearest query or migration identifier
+- Affected data shape, transaction interleaving, or rollout step and resulting failure
 - Why it matters
 - Suggested fix
 
-Finish with:
-
-- `Verdict`: approve, approve with caution, or block
-- `Validation`: what was checked directly and what still needs runtime verification
+Separate verified regressions from assumptions about table size, selectivity, or engine behavior. Give a merge recommendation only when relevant and supported. Omit validation details from PR comments unless requested.
 
 ## Database review discipline
 

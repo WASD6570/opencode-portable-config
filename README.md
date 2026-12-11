@@ -5,7 +5,7 @@ Portable global OpenCode config for personal machines.
 This repo manages:
 
 - `~/.config/opencode/AGENTS.md`
-- `~/.config/opencode/skills/*/SKILL.md`
+- `~/.config/opencode/skills/` (skill definitions, references and templates listed in the manifest)
 
 It does not install or create repo-local planning artifacts such as `.plans/`, `initiatives/`, or `docs/specs/`. The bundled planning skills are written so durable artifacts stay in the repository they are invoked from.
 
@@ -16,7 +16,9 @@ For safety, reinstalling onto an already managed target is blocked. Uninstall fi
 ```text
 opencode/
   AGENTS.md
-  skills/*/SKILL.md
+  skills/<skill-id>/SKILL.md
+  skills/<skill-id>/...    # supporting Markdown and licenses where needed
+opencode.example.json
 install.sh
 uninstall.sh
 validate.py
@@ -24,6 +26,8 @@ manifests/files.txt
 ```
 
 ## Install
+
+Optional V2 settings: merge the fields you want from `opencode.example.json` into your global `opencode.json` or `opencode.jsonc`. The installer does not manage runtime settings, credentials or CLI preferences. Choose an available model. The GitHub example uses the remote server with OAuth; skip it if you already have a GitHub connection. Check `opencode mcp list` and sign in through `/mcps` if needed.
 
 Copy mode:
 
@@ -71,4 +75,4 @@ python3 validate.py --installed "$HOME/.config/opencode"
 
 - `install.sh` creates timestamped backups under `~/.config/opencode-backups/wasd-opencode-config/`.
 - `install.sh` only manages files listed in `manifests/files.txt`.
-- Start a fresh OpenCode session after install so the new global rules and skills are visible.
+- OpenCode V2 watches configuration changes. Use `/reload` if discovery needs refreshing.

@@ -9,21 +9,20 @@ compatibility: opencode
 - Review the requested code changes or current diff with a reviewer mindset.
 - Focus on correctness, maintainability, tests, security, and regression risk.
 - Apply the current repository's operating rules, architecture constraints, and trust boundaries.
-- Return prioritized findings with concrete fixes and a clear merge verdict.
-- Stay review-only unless the user explicitly asks for code changes.
+- Return prioritized findings with concrete fixes. Review alone authorizes no edits, publication, or PR actions.
 
 ## When to use me
 
-Use this only when the user explicitly asks for a review of a branch, diff, file, pull request, or feature. Code changes alone do not trigger this skill.
+Use for explicit general code review or when required by repository instructions. Routine self-checks, PR description work, and specialist-only reviews do not trigger general review.
 
 ## How I work
 
-1. Determine review scope from the user request or current git diff.
-2. Read only the changed files and the smallest amount of adjacent context needed to judge them.
+1. Establish the requested target and baseline. For branches or PRs, verify the base and head; for local work, account for staged, unstaged, and relevant untracked files. State any coverage gaps.
+2. Trace affected callers, contracts, and tests. For change reviews, distinguish introduced regressions from pre-existing issues.
 3. Check for relevant tests, fixtures, contracts, and validation commands near the changed area.
-4. Run lightweight diagnostics only when they materially improve confidence.
+4. Use only permitted, read-only diagnostics that materially improve confidence. Inspect scripts for writes, installs, service calls, or shared outputs before running them.
 5. Report issues by severity with file references, impact, and a suggested fix.
-6. End with a verdict and the highest-value next action.
+6. State material uncertainty separately from confirmed findings.
 
 ## Review checklist
 
@@ -49,7 +48,7 @@ Check the following, but prioritize real risk over box-ticking:
 
 Use only what fits the touched stack and scope:
 
-- `git diff --stat` and targeted file reads for review scope
+- The requested comparison and targeted file reads; an unstaged diff alone misses other local work
 - Go: package-scoped `go test`, `go test -race`, `go vet`, or `staticcheck` when relevant
 - Web: targeted `pnpm` or `npm` lint, typecheck, test, or build commands for touched files
 - Python: targeted `pytest`, `ruff`, or `mypy` commands for touched code
@@ -69,14 +68,11 @@ Group findings under these headings when needed:
 For each finding, include:
 
 - Title
-- File reference
-- Why it matters
+- `path:line` or the closest available source anchor
+- Trigger, observed or inferred behavior, and concrete impact
 - Suggested fix
 
-Finish with:
-
-- `Verdict`: approve, approve with caution, or block
-- `Validation`: what you ran, or the most important thing you could not verify
+Give a merge recommendation only when relevant and supported by coverage. In the review report, distinguish checks run from unresolved gaps. Omit validation details from PR comments unless requested.
 
 ## Review discipline
 

@@ -22,6 +22,7 @@ Do not use this for a single bounded feature that is already ready for `feature-
 
 ## Repo-local planning assumptions
 
+- Resolve paths from the current repository root using repo conventions. Before writing, verify epic, state and initiative handoff targets are local-only, untracked and Git-ignored. Report gaps rather than changing ignore rules without authorization.
 - `initiatives/{initiative_name}/` is the parent layer that defines the slice queue, planning waves, and epic seeds.
 - `.plans/epics/{epic_name}/` holds refined epic context that is ready to feed `feature-planning`.
 - `.plans/{feature_name}/` holds active implementation-ready feature plans.
@@ -33,8 +34,8 @@ Do not use this for a single bounded feature that is already ready for `feature-
 
 ### 0) Load durable state first
 
-1. Read `.plans/STATE.md` before refinement.
-2. If repo state and `.plans/STATE.md` disagree, resolve the mismatch in the same pass instead of silently trusting one source.
+1. Read `.plans/STATE.md` if present and verify the requested initiative seed exists before creating epic files. Report a missing seed rather than inventing one.
+2. Reconcile only evidence-backed, in-scope planning discrepancies. Flag unresolved conflicts and pause affected work when they block safe refinement.
 
 ### 1) Load only the relevant planning context
 
@@ -86,7 +87,7 @@ These files should let `feature-planning` start without rereading the whole epic
 
 After updating the epic files, update the smallest durable state surfaces that changed:
 
-- `.plans/STATE.md`
+- `.plans/STATE.md` (initialize from verified context if absent)
 - the relevant initiative `03-handoff.md`
 
 Keep it obvious which epic is next and which epics are safe in parallel.
@@ -104,8 +105,7 @@ After this skill finishes:
 
 1. Read `.plans/epics/{epic_name}/92-refinement-handoff.md`.
 2. Identify the next bounded child feature from that handoff.
-3. Report the recommended next feature and stop.
-4. Run `feature-planning` only if the user explicitly asked to continue into that workflow.
+3. Report the recommended next feature and stop unless the user explicitly requested continuation into `feature-planning`.
 
 ## Stop conditions
 
