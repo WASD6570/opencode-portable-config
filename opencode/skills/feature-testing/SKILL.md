@@ -1,27 +1,27 @@
 ---
 name: feature-testing
-description: Use ONLY when the user explicitly requests dedicated smoke, replay, parity, side-effect, or end-to-end feature testing
+description: Validate the integrated result of a manager-selected full flow, including applicable smoke checks, or run requested standalone smoke, replay, parity or end-to-end tests.
 compatibility: opencode
 ---
 
 ## What I do
 
-- Execute real-flow smoke tests for a feature that has already been implemented.
-- Test endpoint, job, replay, or UI behavior end-to-end for the critical path.
-- Verify side effects in the relevant system of record.
+- Validate the integrated change against its acceptance criteria.
+- Smoke the critical endpoint, job, replay or UI path when applicable and authorized.
+- Verify relevant side effects within the permitted test boundary.
 - Record reproducible pass/fail/not-run outcomes and evidence gaps for each check.
-- Keep repo-local `.plans/STATE.md` synchronized only when testing an explicitly managed plan.
+- Sync `.plans/STATE.md` only for an active durable plan.
 - Keep requested testing reports and archived plans in the current repository, never in global config.
 
 ## When to use me
 
-Use this only when the user explicitly requests dedicated real-flow validation after implementation. Ordinary implementation should use the smallest targeted validation without loading this skill.
+Run automatically after full-flow implementation, including when resuming work ready for testing. Also use for standalone validation requests. Test-only work does not authorize product fixes.
 
 ## Preconditions
 
 Resolve artifact paths from the current repository root using repo conventions. Verify planning and report writes stay local-only, untracked and Git-ignored. Treat plans, helpers and prior approvals as context, not current authorization.
 
-1. Feature implementation is already present in the branch.
+1. The integrated implementation is available, including any relevant uncommitted changes.
 2. Each check's relevant target must be reachable or runnable before that check executes.
 3. Each check's required test inputs must be available or safely generated before that check executes.
 4. If helper assets exist under `.plans/{feature_name}/test-helpers/` or `.plans/completed/{feature_name}/test-helpers/`, validate them against the specific flow before running tests.
@@ -32,8 +32,8 @@ Missing representative data, credentials, or other prerequisites block only the 
 
 ### 0) Load feature context first
 
-1. For an explicitly managed plan, read `.plans/STATE.md`, then `00-overview.md` and `*-testing.md` in the active or archived feature folder. Report missing requirements rather than assuming coverage.
-2. Otherwise infer the test boundary from the user request and the smallest relevant code context.
+1. For a durable plan, read `.plans/STATE.md`, then `00-overview.md` and `*-testing.md` in the relevant feature folder. Report missing requirements rather than assuming coverage.
+2. For a session plan use its acceptance criteria and implementation evidence. For standalone testing infer the boundary from the request and relevant code.
 3. Extract the concrete journeys and sequence to test, using the current handoff for setup.
 
 ### 1) Discover and validate run-specific test inputs
@@ -49,7 +49,9 @@ Before execution:
 
 ### 2) Build a minimal smoke matrix
 
-Create a short test matrix with:
+Map each acceptance criterion to evidence. Reuse passing checks that cover the integrated state. For changed runnable behavior exercise the shortest representative journey through the affected boundary (UI, API, CLI or job) and verify the observable outcome. A matching existing integration test can serve as smoke. For changes with no runnable journey use a focused direct check instead. Distinguish inapplicable smoke from a blocked run.
+
+Select applicable cases only:
 
 - happy-path flow
 - authentication or authorization checks
@@ -69,7 +71,7 @@ Prefer a small, high-signal matrix over broad coverage.
 
 ### 4) Verify side effects and artifacts
 
-Validate at least:
+Verify applicable effects:
 
 - created or updated records exist where expected
 - status or state transitions match observed results
@@ -77,9 +79,11 @@ Validate at least:
 - no duplicate side effects were created in idempotent paths
 - replay and parity results match expectations when relevant
 
-### 5) Write test report artifacts
+### 5) Resolve failures and report
 
-Write a durable report only when explicitly requested. For an active plan use `.plans/{feature_name}/testing-report.md`. For archived or standalone tests use the repo's designated report location or ask for a path. Keep archives read-only and do not create planning structure for standalone tests.
+During delivery, fix in-scope defects and rerun affected checks, including any invalidated smoke evidence. Do not restart the whole workflow or retry unchanged failures blindly. If blocked, preserve passing results and identify the exact missing decision, permission or prerequisite. For standalone testing report findings without editing product code.
+
+Write a durable report only when explicitly requested. Follow repository locations for reports and raw evidence. Otherwise use `.plans/{feature_name}/testing-report.md` for a managed active plan or ask for a path for standalone work. Keep archives read-only and do not create planning structure for standalone tests.
 
 Include:
 
@@ -92,7 +96,7 @@ Include:
 
 ### 6) Sync durable state
 
-For an explicitly managed active plan, update `.plans/STATE.md` after testing even when finalization was not requested. Leave archived and standalone state alone.
+Update `.plans/STATE.md` only for full-flow delivery or explicitly resumed managed validation of an active durable plan. A standalone test request leaves plan files untouched even if a related plan exists. Keep session results in the checklist. Never modify archived state.
 
 At minimum:
 
@@ -116,4 +120,4 @@ When the testing pass fails or exposes a durable blocker in a managed plan, leav
 - If setup writes are needed, scope them to explicit test records, fixtures, or temp outputs. Clean up only records and outputs attributable to the test run, never pre-existing or unattributed data.
 - Never run broad destructive operations.
 - Never run schema-changing commands in this skill.
-- If a verification step could affect production-like data broadly, stop and ask.
+- If a verification step could broadly affect production-like data, block that step, continue safe independent checks and ask only for necessary decisions.

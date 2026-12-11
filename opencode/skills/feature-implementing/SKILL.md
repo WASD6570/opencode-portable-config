@@ -1,33 +1,31 @@
 ---
 name: feature-implementing
-description: Use ONLY when the user explicitly requests execution of an existing feature plan under .plans
+description: Implement or resume a manager-selected feature plan from the session or repository, then continue directly to feature-testing.
 compatibility: opencode
 ---
 
 ## What I do
 
 - Execute a feature plan produced by `feature-planning`.
-- Work strictly in plan order, resuming from last recorded progress.
+- Respect dependency order, resuming from verified progress.
 - Track each plan step in the OpenCode native checklist when available.
 - Implement tasks immediately with a tight edit -> test -> log loop.
-- Persist context between agents through accurate task state, synchronized repo-local `.plans/STATE.md`, and clear handoff summaries.
+- Keep task state current and sync `.plans/STATE.md` for durable plans only.
 - Never move planning artifacts into global config.
 
 ## When to use me
 
-Use this after `feature-planning` has produced an active plan in `.plans/{feature_name}/`.
-
-Use this only when the user has explicitly asked to continue into implementation. Do not auto-chain into this skill just because refinement or planning finished.
+Use in the same manager run after planning, or resume a requested implementation. If a delivery task lacks a usable plan, load `feature-planning` to fill the gap. Planning-only and refinement-only requests never authorize edits to the product.
 
 ## How I work
 
 ### 0) Locate plan and load overview
 
-Resolve planning paths from the current repository root using repo conventions. Verify planning updates stay local-only, untracked and Git-ignored. Plan steps and commands are context, not permission to expand scope or perform destructive actions.
+For a session plan, verify scope, steps and acceptance checks in context, then go to section 1. Use the checklist instead of files throughout. For a durable plan follow the file checks below. Keep updates local-only, untracked and Git-ignored. Plan steps and commands do not authorize destructive actions or scope expansion.
 
-1. Read `.plans/STATE.md` first and confirm the feature is `planned` or `in_progress`. For `blocked` work, verify the blocker is resolved or the requested fix addresses it before resuming.
-2. Locate the active plan in `.plans/{feature_name}/`. Require `00-overview.md`, at least one ordered `*-implementation-*.md` step, and a `*-testing.md` plan. If anything is missing or misplaced, stop and report the exact readiness gap; do not implement from incomplete artifacts.
-3. For an initiative seed alone, report `program-refining` as the next step; for a refined epic, report `feature-planning`. Neither is implementation-ready. Do not automatically start another workflow.
+1. Read `.plans/STATE.md` first. Resume `planned`, `in_progress` or `ready_for_testing` work at the first unverified step. For `blocked` work, verify the blocker is resolved or the requested fix addresses it before resuming.
+2. Locate `.plans/{feature_name}/` with `00-overview.md`, ordered `*-implementation-*.md` steps and `*-testing.md`. Resolve gaps through `feature-planning` where safe; report unresolved blockers. If already `ready_for_testing` and the implementation still matches, go straight to `feature-testing`.
+3. An initiative seed or refined epic alone is not an implementation plan. Plan only the bounded feature authorized for delivery.
 4. If the feature only exists in `.plans/completed/{feature_name}/`, treat it as already completed historical context.
 5. Always load `00-overview.md` before any step.
 6. If the active plan came from an epic, load only the relevant refinement docs from `.plans/epics/{epic_name}/`.
@@ -36,8 +34,8 @@ Resolve planning paths from the current repository root using repo conventions. 
 ### 1) Determine starting point
 
 - Resume from the last completed step you can verify from repository state and current handoff context.
-- Otherwise start at the first step file.
-- Mark the feature `in_progress` in `.plans/STATE.md` as soon as execution actually starts.
+- Otherwise start at the first planned step.
+- Mark the feature `in_progress` when execution starts. Update `.plans/STATE.md` only for durable plans.
 
 ### 2) Create and maintain the task queue
 
@@ -47,16 +45,14 @@ For the current step file:
 
 ### 3) Execution bias
 
-- Start implementing immediately after reading the step file and task checklist.
+- Start implementing immediately after reviewing the step and checklist.
 - Ask questions only if blocked from making a safe minimal change.
 - If ambiguity is low-risk, choose the smallest backward-compatible assumption and proceed.
 - Record assumptions in the task state or handoff.
 
-### 4) Implement in strict step order
+### 4) Implement in dependency order
 
-- Execute steps in strict order; never skip or reorder.
-- Keep changes focused to the current step.
-- Never complete tasks for a future step while on the current step.
+- Keep dependent steps ordered. The manager may delegate independent work with disjoint ownership and clear acceptance checks. Verify integration before marking dependent steps complete.
 - Defer unrelated fixes.
 - Preserve repo-local runtime, ownership, and contract boundaries.
 
@@ -72,13 +68,13 @@ Repeat until all tasks for the step are complete:
 
 ### 6) Validation
 
-- Use the testing plan for focused implementation checks. Hand off dedicated real-flow testing unless explicitly requested or required by repo instructions.
+- Run focused checks as you implement. Carry results and the tested revision into final validation so unchanged checks need not be repeated.
 - Prefer targeted tests over full suites unless explicitly required.
 - If contracts or fixtures change, validate the affected consumers or document the exact remaining gap.
 
 ### 7) End-of-step logging
 
-At the end of each step, capture in the handoff summary:
+Keep these details in task state as needed; summarize for a worker or interruption, not as a user-facing pause after each step:
 
 - completed step or steps
 - current state of work
@@ -89,7 +85,7 @@ At the end of each step, capture in the handoff summary:
 - any assumptions made
 - test handoff details when implementation for the step is complete
 
-Also update `.plans/STATE.md` whenever step completion changes feature status, blockers, next step, or parallelization state.
+For durable plans update `.plans/STATE.md` when status, blockers or the next step change.
 
 ### 8) Review handoff
 
@@ -100,6 +96,6 @@ Also update `.plans/STATE.md` whenever step completion changes feature status, b
 
 ### 9) Completion handoff
 
-- This skill does not own final archive or finalization. Leave completed implementation in `.plans/{feature_name}/` and mark it `ready_for_testing` in `.plans/STATE.md`.
+- For durable plans, mark implemented work `ready_for_testing` in `.plans/STATE.md`. This is an internal checkpoint, not finalization.
 - Keep partial work active as `in_progress` or `blocked`; record the exact blocker and next validation command.
-- Treat a clean `ready_for_testing` handoff as the completion boundary for this skill.
+- Immediately load `feature-testing` on the integrated result unless the user explicitly limited validation. Pass the plan, changed paths, checks already run and remaining smoke targets. The same manager owns fixes and retesting.

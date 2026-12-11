@@ -12,7 +12,7 @@ compatibility: opencode
 - Decide what is already done, what is still missing, and which child features should be handed to `feature-planning`.
 - Keep repo-local `.plans/STATE.md` and the relevant initiative handoff in sync so later agents can see what is ready next without rereading the whole planning stack.
 - Never write planning artifacts under `~/.config/opencode`.
-- Stop before implementation.
+- Refinement alone ends before implementation.
 
 ## When to use me
 
@@ -95,7 +95,7 @@ Keep it obvious which epic is next and which epics are safe in parallel.
 ### 6) Respect plan-state boundaries
 
 - Do not treat the epic itself as implementation-ready; it is refined enough for `feature-planning`, not `feature-implementing`.
-- Do not write active feature plans to `.plans/{feature_name}/` unless the user explicitly asks you to continue into `feature-planning`.
+- Leave active feature plans to `feature-planning`. Refining a program alone does not authorize delivery of its children.
 - Do not move finished work out of `.plans/completed/`.
 - Do not skip the epic layer.
 
@@ -105,7 +105,7 @@ After this skill finishes:
 
 1. Read `.plans/epics/{epic_name}/92-refinement-handoff.md`.
 2. Identify the next bounded child feature from that handoff.
-3. Report the recommended next feature and stop unless the user explicitly requested continuation into `feature-planning`.
+3. For refinement alone, report the recommended next feature and stop. If the request also covers planning or delivering a specific child, continue into `feature-planning` for that child under manager routing. Do not start adjacent features.
 
 ## Stop conditions
 

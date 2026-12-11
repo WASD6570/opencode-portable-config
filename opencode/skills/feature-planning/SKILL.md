@@ -1,23 +1,21 @@
 ---
 name: feature-planning
-description: Use ONLY when the user explicitly requests a durable implementation plan for one bounded feature
+description: Start a manager-selected full feature flow or plan a bounded feature on request. Continue directly to feature-implementing for delivery tasks.
 compatibility: opencode
 ---
 
 ## What I do
 
-- Gather requirements and confirm scope and constraints for one bounded child feature.
+- Establish scope, constraints and observable acceptance criteria for one bounded feature.
 - Ask clarifying questions only when the repo and request do not provide enough context for a safe plan.
 - Produce a structured plan with implementation order.
-- Write active implementation-ready plan artifacts to repo-local `.plans/{feature_name}/` with overview, implementation steps, and testing plan.
+- Prepare an overview, ordered implementation steps and a testing plan.
 - Treat `.plans/epics/{epic_name}/` as refined source context that is ready to feed this skill.
 - Treat `.plans/completed/{feature_name}/` as read-only archive for already-finished features.
-- Keep repo-local `.plans/STATE.md` and the smallest relevant parent planning doc synchronized with the new plan state.
-- Stop after the plan is written and hand back to the user before `feature-implementing` unless the user explicitly asked to continue into implementation.
 
 ## When to use me
 
-Use this only when the user explicitly asks for a clear, durable feature plan across agents or sessions. Do not use it for an ordinary implementation request.
+Use for a manager-selected full flow or a requested feature plan. A planning-only request ends with the plan. An implementation request on the full route includes implementation and validation without another prompt.
 
 Do not use this for smoke-only or integration-only validation work. If the work is just proving an already-implemented flow, run direct validation or use `feature-testing` instead of writing plan artifacts.
 
@@ -25,7 +23,10 @@ If an initiative seed still needs refinement, report that prerequisite; run `pro
 
 ## How I work
 
-Resolve planning paths from the current repository root using repo conventions. Before writing, verify plan, state and parent handoff targets are local-only, untracked and Git-ignored. Report any gap rather than changing ignore rules without authorization.
+Check for an existing matching plan first. Reuse verified work and reconcile stale steps against current scope without overwriting unrelated history. Choose one representation:
+
+- **Durable:** use the layout below for managed plans and new full flows where allowed. Verify all targets are repo-local, untracked and Git-ignored before writing. If required files cannot be maintained safely, report the blocker; never change ignore rules implicitly.
+- **Session:** for new flows without safe durable storage, or when files are unwanted, keep scope, dependencies, ordered steps, acceptance checks and progress in context and the task tracker. Skip file, archive and state-sync instructions. Use this for ordinary planning advice unless durable output is requested.
 
 1. Read `.plans/STATE.md` when it exists to understand active planning state; current user intent remains authoritative.
 2. Confirm feature name and target area of the codebase.
@@ -39,22 +40,22 @@ Resolve planning paths from the current repository root using repo conventions. 
    - ownership and placement in the repo
    - runtime or offline boundaries
    - contract, fixture, replay, parity, migration, or rollout impacts
-6. Draft the plan and write it to `.plans/{feature_name}/` using this structure:
+6. Define the ordered work. For durable plans use `.plans/{feature_name}/`:
    - `00-overview.md`
    - `01-implementation-<module>.md`, `02-implementation-<module>.md`, ...
    - `0n-testing.md` or `04-testing.md` (required)
-7. Prepare testing handoff inputs in the testing file:
+7. Define the smallest meaningful tests, including a smoke journey for changed runnable behavior. Identify required versus optional checks, safe targets and permission boundaries:
    - endpoint, CLI, or job sequence to execute
    - required environment variable names and access prerequisites, never secret values
    - expected side effects, artifacts, or state transitions to verify
    - replay, determinism, and parity checks when relevant
-8. Record archive intent explicitly:
-   - active plans live under `.plans/{feature_name}/` only while work is still being implemented or validated
+8. For durable work, preserve plan history:
+   - leave the plan under `.plans/{feature_name}/` after validation
    - archive under `.plans/completed/{feature_name}/` only when the user explicitly requests planning finalization
 9. Sync durable planning state:
    - create or update `.plans/STATE.md`; mark the feature `planned` only once all required files are ready
-   - update the relevant initiative `03-handoff.md` and, when needed, epic handoff or refinement docs
-10. Pause at the implementation boundary unless the user explicitly asked to continue into implementation.
+   - update relevant parent handoffs (such as initiative `03-handoff.md`) only when applicable, permitted, untracked and ignored
+10. For delivery, immediately load `feature-implementing` with the plan and validation criteria. Stop here only for a planning-only request, an explicit checkpoint or a real blocker.
 
 ## Context discipline
 
@@ -70,7 +71,7 @@ Resolve planning paths from the current repository root using repo conventions. 
 
 - Start with the ordered implementation plan.
 - Put requirements after the plan outline, then design details.
-- Always include an ASCII flow of data, inputs, outputs, and system or domain flow.
+- Include an ASCII flow when it clarifies dependencies or data movement.
 - Call out important runtime or ownership boundaries whenever the feature could blur them.
 
 ### Implementation files (`0n-implementation-*.md`)
